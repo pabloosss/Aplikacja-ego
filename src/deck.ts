@@ -145,6 +145,16 @@ export async function downloadDeck(url: string): Promise<Card[]> {
   return parseDeck(data);
 }
 
+// W wydaniu 0.2 obie talie miały po 48 kart. Filtr dotyczy tylko wbudowanych zestawów.
+export function filterCards(cards: Card[], excluded: string[], onlyNew: boolean): Card[] {
+  return cards.filter(({ category, id }) => {
+    if (excluded.includes(category)) return false;
+    if (!onlyNew) return true;
+    const match = /^(?:who|k)(\d+)$/.exec(id);
+    return !!match && Number(match[1]) > 48;
+  });
+}
+
 export function orderCards(cards: Card[], history: string[]): Card[] {
   const seen = new Map<string, number>();
   history.forEach((id, i) => seen.set(id, i));

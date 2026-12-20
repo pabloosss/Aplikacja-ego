@@ -46,6 +46,6 @@ html = html
       notices.replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
       '</template></body>',
   );
-const filename = path.join(folder, 'Na_ile_mnie_znasz_2.html');
+const filename = path.join(folder, 'Na_ile_mnie_znasz_3.html');
 fs.writeFileSync(filename, html);
 console.log('Gotowy plik WWW', filename);

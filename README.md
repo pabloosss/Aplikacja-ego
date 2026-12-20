@@ -29,12 +29,14 @@ npm start
 
 - **Telefon** — uruchom Expo Go zgodne z SDK 58. Podłącz komputer i telefon do tej samej sieci Wi-Fi. Na Androidzie zeskanuj kod QR w Expo Go, a na iOS użyj aparatu. Jeśli iPhone wymaga logowania, użyj tego samego konta w Expo Go i w terminalu przez `npx expo login`.
 - **Przeglądarka** — w terminalu Expo naciśnij `w` lub uruchom `npm run web`.
-- **Pojedynczy plik do gry offline** — po `npm ci` uruchom `npm run demo`. Otwórz `dist/Na_ile_mnie_znasz_2.html` w Chrome. Plik zawiera kod gry, obie talie startowe, grafikę i fonty. Możesz go przenieść na komputer bez Node.js.
+- **Pojedynczy plik do gry offline** — po `npm ci` uruchom `npm run demo`. Otwórz `dist/Na_ile_mnie_znasz_3.html` w Chrome. Plik zawiera kod gry, obie talie startowe, grafikę i fonty. Możesz go przenieść na komputer bez Node.js.
 - **Sprawdzenie wersji** — [instrukcja Expo](https://docs.expo.dev/troubleshooting/expo-go-version-mismatch/) opisuje zgodność między projektem i aplikacją na telefonie.
 
 ## Karty i Arkusze Google
 
-Gra zawiera 96 autorskich kart. Sześć trybów korzysta z 48 pytań z odpowiedziami A, B i C. **Kto z nas?** ma oddzielną talię 48 pytań w [src/who.json](src/who.json), w których wybiera się gracza.
+Gra zawiera 288 autorskich kart. Sześć trybów korzysta ze 144 pytań z odpowiedziami A, B i C. **Kto z nas?** ma oddzielną talię 144 pytań w [src/who.json](src/who.json), w których wybiera się gracza.
+
+Każda talia zawiera po 24 karty w sześciu kategoriach. Do **Na luzie**, **Dylematów**, **W ekipie** i **Z życia** doszły **Między nami** oraz **Niezręcznie**. W ustawieniach partii przy talii startowej wybierz **Tylko nowe**, żeby losować wyłącznie spośród 96 kart dodanych do danej talii w wersji 0.3. Wybór **Wszystkie** przywraca pełen zestaw. W obu przypadkach gra najpierw podaje karty, których jeszcze nie widzieliście.
 
 Import z Arkuszy Google zastępuje wyłącznie karty ABC. Edytor pytań to arkusz z zakładką **Pytania**. Jego adres, szkice i dane logowania pozostają poza projektem.
 
@@ -65,4 +67,4 @@ npx expo export --platform all
 
 Testy obejmują przebieg partii, rozliczanie zakładów, historię kart, import komórek, odpowiedzi usługi i filtrowanie szkiców w lokalnym modelu Arkuszy Google. Eksport daje pakiety kodu dla Androida, iOS i WWW. Do instalacji bez Expo Go potrzebna jest osobna kompilacja natywna.
 
-Wersja 0.2 działa na wspólnym urządzeniu bez kont. Pokoje sieciowe, logowanie i płatności pozostają poza tą wersją.
+Wersja 0.3 działa na wspólnym urządzeniu bez kont. Pokoje sieciowe, logowanie i płatności pozostają poza tą wersją.

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { Btn, Header, T, Message, s } from './ui';
+import prompts from './who.json';
 import type { DeckManager } from './useDeck';
 
 export function DeckScreen({ deck, back }: { deck: DeckManager; back: () => void }) {
@@ -35,7 +36,7 @@ export function DeckScreen({ deck, back }: { deck: DeckManager; back: () => void
               : 'Arkusze Google'}
         </T>
         <T style={s.h1}>Karty ABC · {source.cards.length}</T>
-        <T>W trybie „Kto z nas?” gracie dodatkową talią 48 pytań. Import zmienia tylko karty ABC.</T>
+        <T>Osobna talia „Kto z nas?” · {prompts.length} kart. Import zmienia tylko karty ABC.</T>
         {!!source.saved && <T>Aktualizacja: {new Date(source.saved).toLocaleString('pl-PL')}</T>}
         {source.mode === 'google' && (
           <T>Sprawdzamy zmiany przed każdą partią. Bez internetu użyjemy ostatniej kopii.</T>

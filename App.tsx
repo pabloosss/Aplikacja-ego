@@ -20,7 +20,7 @@ import { Badge, Btn, Chip, CircleButton, Header, Message, T, ink, paper, s } fro
 import { DeckScreen } from './src/DeckScreen';
 import { Match } from './src/Match';
 import { start, type Game } from './src/game';
-import { orderCards } from './src/deck';
+import { filterCards, orderCards } from './src/deck';
 import { useDeck } from './src/useDeck';
 
 import { ModePicker, modes, playersFor, type Mode } from './src/Modes';
@@ -44,6 +44,7 @@ function AppBody() {
   const [cycles, setCycles] = useState(2);
   const [mode, setMode] = useState<Mode>('bets');
   const [excluded, setExcluded] = useState<string[]>([]);
+  const [onlyNew, setOnlyNew] = useState(false);
   const [notice, setNotice] = useState('');
   const deck = useDeck();
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -54,7 +55,8 @@ function AppBody() {
   const count = roster.length * cycles * (mode === 'duo' ? 2 : 1);
   const source = mode === 'who' ? nominations : deck.source.cards;
   const categories = Array.from(new Set(source.map((c) => c.category)));
-  const active = source.filter((c) => !excluded.includes(c.category));
+  const builtIn = mode === 'who' || deck.source.mode === 'local';
+  const active = filterCards(source, excluded, builtIn && onlyNew);
   const titleSize = Math.min(41, Math.round((width - 44) / 8.6));
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
@@ -85,9 +87,10 @@ function AppBody() {
         mode !== 'who' && deck.source.mode === 'google'
           ? await deck.change('google', deck.source.url)
           : deck.source;
-      const available = (mode === 'who' ? nominations : (changed ?? deck.source).cards).filter(
-        (c) => !excluded.includes(c.category),
-      );
+      const available =
+        mode !== 'who' && changed && changed !== deck.source
+          ? filterCards(changed.cards, excluded, false)
+          : active;
       const ordered = orderCards(available, deck.history.current);
       const g =
         mode === 'bets' || mode === 'ally'
@@ -284,6 +287,18 @@ function AppBody() {
                     )}
                   </View>
                   <View style={s.gap}>
+                    {builtIn && (
+                      <>
+                        <T style={s.h2}>Które karty?</T>
+                        <View style={s.row}>
+                          <Chip flex label="Wszystkie" on={!onlyNew} action={() => setOnlyNew(false)} />
+                          <Chip flex label="Tylko nowe" on={onlyNew} action={() => setOnlyNew(true)} />
+                        </View>
+                        {onlyNew && (
+                          <T style={s.sub}>Gracie wyłącznie kartami z ostatniej aktualizacji.</T>
+                        )}
+                      </>
+                    )}
                     <T style={s.h2}>Kategorie</T>
                     <View style={s.wrap}>
                       {categories.map((cat) => (
@@ -306,7 +321,9 @@ function AppBody() {
                     </T>
                   </View>
                   {mode === 'who' && (
-                    <T style={s.sub}>Ten tryb używa osobnej talii 48 pytań o graczy.</T>
+                    <T style={s.sub}>
+                      Ten tryb ma osobną talię. Liczba pytań o graczy · {nominations.length}
+                    </T>
                   )}
 
                   {active.length < count && (
