@@ -23,51 +23,14 @@ import { start, type Game } from './src/game';
 import { orderCards } from './src/deck';
 import { useDeck } from './src/useDeck';
 
-type Screen = 'home' | 'setup' | 'rules' | 'deck' | 'game';
+import { ModePicker, modes, playersFor, type Mode } from './src/Modes';
+import { ModeArt } from './src/ModeArt';
+import { PartyMatch } from './src/PartyMatch';
+import { startParty, type Party } from './src/party';
+import prompts from './src/who.json';
 
-function Rules({ back }: { back: () => void }) {
-  const rules = [
-    [
-      'Czyja to karta?',
-      'Każdy zaczyna z 10 żetonami, a w puli jest po 10 na osobę. Kolejno czytacie pytanie i trzy możliwości na głos. Osoba z kartą potajemnie zaznacza własną odpowiedź.',
-    ],
-    [
-      'Tajne zakłady',
-      'Podawajcie sobie telefon. Każdy z pozostałych graczy typuje wybór osoby czytającej i stawia 1 lub 2 żetony.',
-    ],
-    [
-      'Wspólne odkrycie',
-      'Po ostatnim typie odkryjcie kartę razem. Za trafienie zyskujesz tyle, ile postawisz. Za pudło tracisz stawkę. Osoba czytająca dostaje po żetonie za każdy trafiony typ.',
-    ],
-    [
-      'Ostatnia szansa',
-      'Przy jednym żetonie obstawiasz tylko jeden. Jeśli dojdziesz do zera, nadal zgadujesz za jeden i nic nie stracisz przy pudle.',
-    ],
-    [
-      'Tajny sojusz',
-      'Opcjonalnie osoba czytająca wybiera, kto ją rozgryzie. Jeśli ta osoba trafi, obie dostają po dodatkowym żetonie.',
-    ],
-    [
-      'Kto wygrywa?',
-      'W kolejce każdy raz czyta kartę. Po ustalonej liczbie kolejek wygrywa najwyższe saldo. Jeśli w trakcie zabraknie żetonów w puli, kończymy bieżącą kolejkę z pełnymi wypłatami. Remis oznacza wspólne zwycięstwo.',
-    ],
-  ];
-  return (
-    <>
-      <Header title="Jak grać?" back={back} />
-      {rules.map(([title, text], i) => (
-        <View key={title} style={s.gap}>
-          <View style={s.row}>
-            <Badge i={i} text={String(i + 1)} />
-            <T style={[s.h2, s.grow]}>{title}</T>
-          </View>
-          <T>{text}</T>
-        </View>
-      ))}
-      <Btn label="Rozumiem" action={back} kind="lime" />
-    </>
-  );
-}
+const nominations = prompts.map((item) => ({ ...item, answers: [] }));
+type Screen = 'home' | 'modes' | 'setup' | 'rules' | 'deck' | 'game';
 
 function AppBody() {
   const [fonts, err] = useFonts({
@@ -76,18 +39,22 @@ function AppBody() {
     Bold: DMSans_700Bold,
   });
   const [page, setPage] = useState<Screen>('home');
-  const [game, setGame] = useState<Game | null>(null);
+  const [game, setGame] = useState<Game | Party | null>(null);
   const [names, setNames] = useState(['', '', '']);
   const [cycles, setCycles] = useState(2);
-  const [ally, setAlly] = useState(false);
+  const [mode, setMode] = useState<Mode>('bets');
   const [excluded, setExcluded] = useState<string[]>([]);
   const [notice, setNotice] = useState('');
   const deck = useDeck();
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const starting = useRef(false);
   const { width, height } = useWindowDimensions();
-  const categories = Array.from(new Set(deck.source.cards.map((c) => c.category)));
-  const active = deck.source.cards.filter((c) => !excluded.includes(c.category));
+  const current = modes[mode];
+  const roster = names.slice(0, current.max);
+  const count = roster.length * cycles * (mode === 'duo' ? 2 : 1);
+  const source = mode === 'who' ? nominations : deck.source.cards;
+  const categories = Array.from(new Set(source.map((c) => c.category)));
+  const active = source.filter((c) => !excluded.includes(c.category));
   const titleSize = Math.min(41, Math.round((width - 44) / 8.6));
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
@@ -96,11 +63,17 @@ function AppBody() {
     setPage(p);
     setNotice('');
     deck.tell('');
-    if (p === 'home') setGame(null);
+    if (p === 'home' || p === 'modes') setGame(null);
+  }
+  function choose(id: Mode) {
+    if ((mode === 'who') !== (id === 'who')) setExcluded([]);
+    if (names.length < modes[id].min) setNames([...names, '']);
+    setMode(id);
+    go('setup');
   }
   async function begin() {
     if (starting.current) return;
-    const players = names.map((n, i) => n.trim() || 'Gracz ' + (i + 1));
+    const players = roster.map((n, i) => n.trim() || 'Gracz ' + (i + 1));
     if (new Set(players.map((s) => s.normalize().toLowerCase())).size !== players.length) {
       setNotice('Dwie osoby mają ten sam nick. Wpisz różne imiona.');
       return;
@@ -109,10 +82,17 @@ function AppBody() {
     setNotice('');
     try {
       const changed =
-        deck.source.mode === 'google' ? await deck.change('google', deck.source.url) : deck.source;
-      const available = (changed ?? deck.source).cards.filter((c) => !excluded.includes(c.category));
+        mode !== 'who' && deck.source.mode === 'google'
+          ? await deck.change('google', deck.source.url)
+          : deck.source;
+      const available = (mode === 'who' ? nominations : (changed ?? deck.source).cards).filter(
+        (c) => !excluded.includes(c.category),
+      );
       const ordered = orderCards(available, deck.history.current);
-      const g = start(players, ordered, cycles, ally);
+      const g =
+        mode === 'bets' || mode === 'ally'
+          ? start(players, ordered, cycles, mode === 'ally')
+          : startParty(mode, players, ordered, cycles);
       setGame(g);
       setPage('game');
       setNotice(
@@ -128,7 +108,7 @@ function AppBody() {
       starting.current = false;
     }
   }
-  function advance(g: Game) {
+  function advance(g: Game | Party) {
     if (g.phase === 'reveal') deck.remember(g.cards[g.index].id);
     if (g.phase === 'reveal') setNotice('');
     setGame(g);
@@ -163,7 +143,7 @@ function AppBody() {
             <View
               style={{
                 width: '100%',
-                maxWidth: 500,
+                maxWidth: page === 'modes' && width >= 800 ? 940 : 500,
                 paddingHorizontal: width < 360 ? 15 : 22,
                 paddingVertical: 20,
                 gap: home ? 15 : 19,
@@ -204,9 +184,9 @@ function AppBody() {
                   </View>
                   <Art compact={height < 660} />
                   <T style={[s.center, s.bold, { fontSize: 17 }]}>
-                    Zgaduj, obstawiaj i odkryj,{'\n'}kto najlepiej zna ekipę.
+                    Blefuj, obstawiaj i odkryj,{'\n'}kto najlepiej zna ekipę.
                   </T>
-                  <Btn kind="lime" label="Nowa gra" icon="arrow" action={() => go('setup')} />
+                  <Btn kind="lime" label="Nowa gra" icon="arrow" action={() => go('modes')} />
                   <View style={s.row}>
                     <View style={s.grow}>
                       <Btn kind="light" label="Talie" icon="cards" action={() => go('deck')} />
@@ -216,7 +196,8 @@ function AppBody() {
                     </View>
                   </View>
                   <T style={[s.center, s.sub]}>
-                    {deck.source.cards.length} kart ·{' '}
+                    {Object.keys(modes).length} trybów · {deck.source.cards.length + nominations.length}{' '}
+                    kart ·{' '}
                     {deck.source.mode === 'google'
                       ? 'Arkusze Google'
                       : deck.source.mode === 'paste'
@@ -226,7 +207,9 @@ function AppBody() {
                   <Message text={deck.message} error={deck.bad} />
                 </>
               )}
-              {page === 'rules' && <Rules back={() => go('home')} />}
+              {(page === 'rules' || page === 'modes') && (
+                <ModePicker choose={choose} back={() => go('home')} info={page === 'rules'} />
+              )}
               {page === 'deck' && (
                 <DeckScreen
                   deck={deck}
@@ -238,11 +221,21 @@ function AppBody() {
               )}
               {page === 'setup' && (
                 <View pointerEvents={deck.busy ? 'none' : 'auto'} style={{ gap: 19 }}>
-                  <Header title="Nowa gra" back={() => go('home')} />
+                  <Header title={current.title} back={() => go('modes')} />
+                  <View style={[s.pop, { backgroundColor: current.color, padding: 14, gap: 8 }]}>
+                    <View style={s.row}>
+                      <ModeArt mode={mode} size={49} />
+                      <View style={s.grow}>
+                        <T style={s.label}>{playersFor(mode)}</T>
+                        <T style={s.bold}>{current.hint}</T>
+                      </View>
+                    </View>
+                    <T style={{ fontSize: 14, lineHeight: 19 }}>{current.rules}</T>
+                  </View>
                   <View style={s.gap}>
                     <T style={s.h1}>Kto gra?</T>
                     <T style={s.sub}>Wpisz imiona lub zostaw domyślne nazwy.</T>
-                    {names.map((name, i) => (
+                    {roster.map((name, i) => (
                       <View key={i} style={s.row}>
                         <Badge i={i} text={String(i + 1)} />
                         <TextInput
@@ -255,7 +248,7 @@ function AppBody() {
                           accessibilityLabel={'Imię gracza ' + (i + 1)}
                           maxLength={18}
                         />
-                        {names.length > 2 && (
+                        {roster.length > current.min && (
                           <CircleButton
                             label={'Usuń gracza ' + (i + 1)}
                             name="close"
@@ -264,7 +257,7 @@ function AppBody() {
                         )}
                       </View>
                     ))}
-                    {names.length < 8 && (
+                    {roster.length < current.max && (
                       <Btn
                         label="Dodaj gracza"
                         kind="light"
@@ -274,19 +267,21 @@ function AppBody() {
                     )}
                   </View>
                   <View style={s.gap}>
-                    <T style={s.h2}>Ile kolejek?</T>
+                    <T style={s.h2}>{mode === 'duo' ? 'Ile kart?' : 'Ile kolejek?'}</T>
                     <View style={s.row}>
                       {[1, 2, 3].map((n) => (
                         <Chip
                           key={n}
-                          label={String(n)}
+                          label={String(mode === 'duo' ? 4 * n : n)}
                           flex
                           on={n === cycles}
                           action={() => setCycles(n)}
                         />
                       ))}
                     </View>
-                    <T style={s.sub}>Każda osoba czyta po jednej karcie w kolejce.</T>
+                    {mode !== 'duo' && (
+                      <T style={s.sub}>Każda osoba czyta po jednej karcie w kolejce.</T>
+                    )}
                   </View>
                   <View style={s.gap}>
                     <T style={s.h2}>Kategorie</T>
@@ -307,40 +302,41 @@ function AppBody() {
                       ))}
                     </View>
                     <T style={s.sub}>
-                      Dostępne karty: {active.length} · w partii: {names.length * cycles}
+                      Dostępne karty: {active.length} · w partii: {count}
                     </T>
                   </View>
-                  <View style={s.gap}>
-                    <T style={s.h2}>Zasady</T>
-                    <View style={s.wrap}>
-                      <Chip label="Zakłady" on={!ally} action={() => setAlly(false)} />
-                      <Chip label="Tajny sojusz" on={ally} action={() => setAlly(true)} />
-                    </View>
-                    <T style={s.sub}>
-                      {ally
-                        ? 'Wybierz osobę, która Cię rozgryzie. Jeśli trafi, oboje zyskacie po dodatkowym żetonie.'
-                        : 'Obstawiaj 1 lub 2 żetony. Za każdą osobę, która Cię rozgryzie, dostajesz jeden żeton.'}
-                    </T>
-                  </View>
+                  {mode === 'who' && (
+                    <T style={s.sub}>Ten tryb używa osobnej talii 48 pytań o graczy.</T>
+                  )}
 
-                  {active.length < names.length * cycles && (
-                    <T style={s.sub}>
-                      Za mało kart? Wybierz więcej kategorii, zmniejsz liczbę kolejek lub odśwież talię z
-                      arkusza.
-                    </T>
+                  {active.length < count && (
+                    <T style={s.sub}>Wybierz więcej kategorii lub skróć rozgrywkę.</T>
                   )}
                 </View>
               )}
-              {page === 'game' && game && (
-                <Match
-                  g={game}
-                  update={advance}
-                  exit={() => go('home')}
-                  rematch={begin}
-                  notice={notice}
-                  working={deck.busy}
-                />
-              )}
+              {page === 'game' &&
+                game &&
+                ('mode' in game ? (
+                  <PartyMatch
+                    g={game}
+                    update={advance}
+                    exit={() => go('home')}
+                    rematch={begin}
+                    switchMode={() => go('modes')}
+                    notice={notice}
+                    working={deck.busy}
+                  />
+                ) : (
+                  <Match
+                    g={game}
+                    update={advance}
+                    exit={() => go('home')}
+                    rematch={begin}
+                    switchMode={() => go('modes')}
+                    notice={notice}
+                    working={deck.busy}
+                  />
+                ))}
             </View>
           </ScrollView>
           {page === 'setup' && (

@@ -62,7 +62,7 @@ export function useDeck() {
   }
   async function save(next: Source) {
     setSource(next);
-    tell('Zapisano talię. Liczba kart w grze: ' + next.cards.length + '.');
+    tell('Zapisano talię. Liczba kart ABC: ' + next.cards.length + '.');
     try {
       await AsyncStorage.setItem(
         key,

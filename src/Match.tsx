@@ -9,6 +9,7 @@ type Props = {
   update: (game: Game) => void;
   exit: () => void;
   rematch: () => void;
+  switchMode: () => void;
   notice: string;
   working: boolean;
 };
@@ -174,7 +175,7 @@ function Results({ g, update }: PickProps) {
   );
 }
 
-export function Match({ g, update, exit, rematch, notice, working }: Props) {
+export function Match({ g, update, exit, rematch, switchMode, notice, working }: Props) {
   const [quit, setQuit] = useState(false);
   if (quit)
     return (
@@ -216,7 +217,8 @@ export function Match({ g, update, exit, rematch, notice, working }: Props) {
           action={rematch}
           kind="lime"
         />
-        <Btn label="Wróć do menu" action={exit} disabled={working} kind="light" />
+        <Btn label="Zmień tryb" icon="cards" action={switchMode} disabled={working} kind="light" />
+        <Btn label="Wróć do menu" action={exit} disabled={working} kind="plain" />
       </>
     );
   }
