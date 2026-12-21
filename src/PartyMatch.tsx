@@ -88,7 +88,7 @@ function PrivateTurn({ g, update }: Turn) {
     mode === 'who'
       ? 'Wskaż inną osobę'
       : bluffJury
-        ? 'Wierzysz w tę wersję?'
+        ? 'Prawda czy blef?'
         : mode === 'bluff'
           ? 'Twój prawdziwy wybór'
           : mode === 'quick'
@@ -139,10 +139,10 @@ function PrivateTurn({ g, update }: Turn) {
           <T style={s.sub}>
             {second < 0
               ? mode === 'bluff'
-                ? 'Powtórz prawdziwą odpowiedź lub wybierz inną, żeby blefować.'
+                ? 'Co pokażesz pozostałym? Wybierz to samo albo blefuj.'
                 : mode === 'duo'
-                  ? 'Wskaż literę odpowiedzi drugiej osoby.'
-                  : 'Typuj najpopularniejszą odpowiedź bez Twojego głosu.'
+                  ? 'Jak myślisz, co wybierze druga osoba?'
+                  : 'Co wybierze najwięcej osób poza tobą?'
               : (mode === 'bluff' && picked >= 0
                   ? second === picked
                     ? 'Prawda'
@@ -153,7 +153,7 @@ function PrivateTurn({ g, update }: Turn) {
           </T>
         </View>
       )}
-      {mode === 'who' && <T style={s.sub}>Po głosowaniu pokażemy wyłącznie liczbę wskazań.</T>}
+      {mode === 'who' && <T style={s.sub}>Nikt nie zobaczy, na kogo głosujesz.</T>}
       <Btn
         label="Zatwierdź i ukryj"
         kind="lime"
@@ -243,7 +243,7 @@ function BetweenTurns({ g, update, notice }: Turn & { notice: string }) {
       : g.mode === 'who'
         ? 'Zagłosuj tak, żeby nikt nie widział.'
         : g.mode === 'duo'
-          ? 'Wybierz swoją odpowiedź i odgadnij drugą.'
+          ? 'Odpowiedz za siebie i zgadnij, co wybierze druga osoba.'
           : g.mode === 'majority'
             ? 'Odpowiedz za siebie i obstaw wybór reszty.'
             : 'Zdecyduj, czy to blef.';
@@ -310,7 +310,7 @@ function revealDetails(g: Party) {
     return {
       heading: 'Głosy całej ekipy',
       result: counts.map((n, i) => option(i) + ' × ' + n).join('     '),
-      note: 'Punktacja pomija własny głos. Za trafiony remis dostajesz jeden punkt.',
+      note: 'Twój głos nie liczy się przy sprawdzaniu twojego typu. Przy remisie za trafienie dostajesz punkt.',
     };
   }
   return {
@@ -327,7 +327,7 @@ function lineFor(g: Party, i: number) {
   if (g.mode === 'quick') return (g.leader === i ? 'Wybór ' : 'Typ ') + (mine + 1);
   if (g.mode === 'bluff')
     return i === g.leader
-      ? 'Liczba pomyłek ekipy · ' + g.deltas[i]
+      ? 'Nabrane osoby · ' + g.deltas[i]
       : 'Typ · ' + (mine === 0 ? 'Prawda' : 'Blef');
   return 'Wybór ' + option(mine) + ' · typ ' + option(pred);
 }
