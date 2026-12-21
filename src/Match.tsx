@@ -58,7 +58,7 @@ function PickChoice({ g, update }: PickProps) {
       </View>
       {needsExtra && (
         <View style={s.gap}>
-          <T style={s.h2}>{leading ? 'Kto Cię rozgryzie?' : 'Ile stawiasz?'}</T>
+          <T style={s.h2}>{leading ? 'Kto zgadnie?' : 'Ile stawiasz?'}</T>
           <View style={s.wrap}>
             {leading
               ? g.names.map(
@@ -82,7 +82,7 @@ function PickChoice({ g, update }: PickProps) {
             {leading
               ? 'Wybierz sojusznika. Gdy trafi, oboje dostaniecie po dodatkowym żetonie.'
               : balance === 0
-                ? 'Ostatnia szansa. Przy trafieniu odzyskasz żeton, a przy pudle zostajesz na zerze.'
+                ? 'Grasz o jeden żeton. Jeśli nie trafisz, zostajesz na zerze.'
                 : 'Masz ' + balance + ' żet. Za trafienie zyskujesz stawkę, za pudło ją tracisz.'}
           </T>
         </View>
@@ -131,7 +131,7 @@ function Results({ g, update }: PickProps) {
         </T>
       </Animated.View>
       <View style={s.gap}>
-        <T style={s.label}>Rozliczenie żetonów</T>
+        <T style={s.label}>Żetony po tej rundzie</T>
         {g.names.map((name, i) => {
           const vote = g.votes[i],
             diff = g.deltas[i];
@@ -264,8 +264,8 @@ export function Match({ g, update, exit, rematch, switchMode, notice, working }:
               {g.phase === 'ready'
                 ? 'Połóż telefon na środku stołu.'
                 : g.actor === g.leader
-                  ? 'Twoja karta. Przeczytasz pytanie i odpowiedzi na głos.'
-                  : 'Twoja kolej na tajny zakład.'}
+                  ? 'Przeczytaj na głos pytanie i odpowiedzi.'
+                  : 'Obstaw tak, żeby nikt nie widział.'}
             </T>
           </View>
           {g.phase === 'pass' && g.index === 0 && g.actor === g.leader && <Message text={notice} />}
