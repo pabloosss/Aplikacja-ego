@@ -77,7 +77,7 @@ function AppBody() {
     if (starting.current) return;
     const players = roster.map((n, i) => n.trim() || 'Gracz ' + (i + 1));
     if (new Set(players.map((s) => s.normalize().toLowerCase())).size !== players.length) {
-      setNotice('Dwie osoby mają ten sam nick. Wpisz różne imiona.');
+      setNotice('To imię już jest na liście. Dopisz inicjał albo podaj ksywkę.');
       return;
     }
     starting.current = true;
@@ -187,7 +187,7 @@ function AppBody() {
                   </View>
                   <Art compact={height < 660} />
                   <T style={[s.center, s.bold, { fontSize: 17 }]}>
-                    Blefuj, obstawiaj i odkryj,{'\n'}kto najlepiej zna ekipę.
+                    Kto z was wie,{'\n'}co wybierze reszta?
                   </T>
                   <Btn kind="lime" label="Nowa gra" icon="arrow" action={() => go('modes')} />
                   <View style={s.row}>
@@ -237,7 +237,7 @@ function AppBody() {
                   </View>
                   <View style={s.gap}>
                     <T style={s.h1}>Kto gra?</T>
-                    <T style={s.sub}>Wpisz imiona lub zostaw domyślne nazwy.</T>
+                    <T style={s.sub}>Wpiszcie imiona lub ksywki. Możecie też zostawić tak, jak jest.</T>
                     {roster.map((name, i) => (
                       <View key={i} style={s.row}>
                         <Badge i={i} text={String(i + 1)} />
@@ -283,7 +283,7 @@ function AppBody() {
                       ))}
                     </View>
                     {mode !== 'duo' && (
-                      <T style={s.sub}>Każda osoba czyta po jednej karcie w kolejce.</T>
+                      <T style={s.sub}>W każdej kolejce każdy czyta po jednej karcie.</T>
                     )}
                   </View>
                   <View style={s.gap}>
@@ -322,7 +322,7 @@ function AppBody() {
                   </View>
                   {mode === 'who' && (
                     <T style={s.sub}>
-                      Ten tryb ma osobną talię. Liczba pytań o graczy · {nominations.length}
+                      Ten tryb ma własną talię. Pytań do wyboru · {nominations.length}
                     </T>
                   )}
 
