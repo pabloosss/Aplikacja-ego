@@ -16,12 +16,12 @@ type Description = {
   rules: string;
 };
 const betting =
-  'Każdy dostaje 10 żetonów. Osoba czytająca zaznacza swoją odpowiedź. Pozostali próbują ją odgadnąć i stawiają 1 albo 2 żetony. Trafienie dodaje stawkę, pudło ją zabiera. Osoba czytająca zyskuje po żetonie za każdy trafiony typ.';
+  'Każdy zaczyna z 10 żetonami. Gdy czytasz kartę, zaznacz swoją odpowiedź po cichu. Reszta zgaduje, co wybierasz. Za każdą osobę, która trafi, dostajesz żeton. Gdy zgadujesz, stawiasz 1 albo 2 żetony. Jeśli trafisz, tyle wygrywasz. Jeśli się pomylisz, tracisz stawkę.';
 
 export const modes: Record<Mode, Description> = {
   bets: {
     title: 'Zakłady',
-    hint: 'Jak dobrze znasz ekipę? Postaw żetony na odpowiedź.',
+    hint: 'Ile postawisz, że wiesz, co wybierze druga osoba?',
     color: '#C9B9FF',
     min: 2,
     max: 8,
@@ -29,58 +29,58 @@ export const modes: Record<Mode, Description> = {
   },
   who: {
     title: 'Kto z nas?',
-    hint: 'Wskaż osobę, do której najlepiej pasuje opis.',
+    hint: 'Do kogo z was najlepiej pasuje ten opis?',
     color: '#FFE18A',
     min: 3,
     max: 8,
     rules:
-      'Przeczytajcie na głos pytanie z osobnej talii. Każdy po kolei wskazuje jedną osobę poza sobą. Każdy otrzymany głos daje punkt. Po odkryciu karty widzicie liczbę głosów, a wybory poszczególnych osób pozostają ukryte. Wygrywa osoba z największą liczbą nominacji.',
+      'Przeczytajcie pytanie na głos i podajcie sobie telefon. Każdy po cichu głosuje na jedną osobę. Na siebie głosować nie można. Za każdy głos dostajesz punkt. Zobaczycie, ile głosów kto dostał, ale kto na kogo głosował, zostaje tajemnicą.',
   },
   bluff: {
     title: 'Prawda czy blef?',
-    hint: 'Powiedz prawdę lub zmyśl. Kto da się nabrać?',
+    hint: 'Uwierzą ci, nawet jeśli zmyślasz?',
     color: '#FFA694',
     min: 2,
     max: 8,
     rules:
-      'Osoba czytająca wybiera prawdziwą odpowiedź, a potem wersję dla ekipy. Może wybrać to samo albo blefować. Pozostali oceniają wiarygodność tej deklaracji. Każdy trafny werdykt daje punkt, a za każdą pomyłkę punkt zyskuje osoba czytająca.',
+      'Gdy czytasz kartę, najpierw odpowiedz szczerze. Potem wybierz odpowiedź, którą zobaczą inni. Możesz zostać przy swojej albo blefować. Kto zgadnie, czy mówisz prawdę, dostaje punkt. Za każdą osobę, która się pomyli, punkt dostajesz ty.',
   },
   duo: {
     title: 'Zgrany duet',
-    hint: 'Sprawdźcie, czy potraficie czytać sobie w myślach.',
+    hint: 'Ty wiesz, co wybierze druga osoba. A ona wie, co wybierzesz ty?',
     color: '#FFAED7',
     min: 2,
     max: 2,
     rules:
-      'Każde z was odpowiada za siebie i przewiduje odpowiedź drugiej osoby. Za trafny typ dostajecie punkt. Wspólny wynik to odsetek trafnych typów. Osobno sprawdzicie, ile razy naprawdę wybraliście to samo.',
+      'Każde z was odpowiada za siebie, a potem zgaduje, co wybierze druga osoba. Trafienie daje punkt. Na koniec zobaczycie, jaki procent odpowiedzi udało wam się odgadnąć i ile razy wybraliście to samo.',
   },
   quick: {
     title: 'Na trzy!',
-    hint: 'Pokażcie typ palcami. Telefon zostaje w jednej ręce.',
+    hint: 'Raz, dwa, trzy! Pokażcie odpowiedź na palcach.',
     color: '#D7F878',
     min: 2,
     max: 8,
     rules:
-      'Osoba z kartą czyta pytanie i trzy możliwości na głos, a potem ukrywa swój wybór. Reszta na wspólny sygnał pokazuje 1, 2 lub 3 palce. Osoba czytająca wpisuje typy. Za każde trafienie zgadujący dostaje 2 punkty, a osoba czytająca 1 punkt. Przekażcie telefon dopiero przy następnej karcie.',
+      'Przeczytaj na głos pytanie i trzy odpowiedzi. Zaznacz swoją i ukryj ją. Policz do trzech. Na „trzy” reszta pokazuje jeden, dwa albo trzy palce. Wpisz, co pokazała każda osoba. Kto trafi, dostaje 2 punkty, a ty po 1 punkcie za każde trafienie. Teraz podaj telefon dalej.',
   },
   majority: {
     title: 'Głos ekipy',
-    hint: 'Co wybierze reszta przy stole? Przewiduj wynik głosowania.',
+    hint: 'Którą odpowiedź wybierze najwięcej osób poza tobą?',
     color: '#9FDFD3',
     min: 3,
     max: 8,
     rules:
-      'Każdy odpowiada za siebie i typuje najczęstszy wybór pozostałych. Twój głos pomijamy przy sprawdzaniu Twojego typu. Za trafienie samodzielnego lidera dostajesz 2 punkty. Jeśli kilka odpowiedzi dzieli pierwsze miejsce, trafienie jednej z nich daje 1 punkt. Za pudło dostajesz 0.',
+      'Odpowiedz za siebie, a potem zgadnij, na co najczęściej zagłosują pozostali. Twój głos się tu nie liczy. Jeśli trafisz, dostajesz 2 punkty. Przy remisie na pierwszym miejscu wystarczy wskazać jedną z wygrywających odpowiedzi za 1 punkt.',
   },
   ally: {
     title: 'Tajny sojusz',
-    hint: 'Obstawiaj i wybierz, kto Cię rozgryzie. Bonus dla obojga!',
+    hint: 'Kto najlepiej cię zna? Jeśli zgadnie, oboje zyskacie.',
     color: '#AACCFF',
     min: 2,
     max: 8,
     rules:
       betting +
-      ' Dodatkowo osoba czytająca wskazuje w tajemnicy sojusznika. Gdy sojusznik trafi, obie osoby dostają po dodatkowym żetonie.',
+      ' Zanim inni zaczną zgadywać, wybierz po cichu sojusznika. Jeśli odgadnie twoją odpowiedź, każde z was dostanie dodatkowy żeton.',
   },
 };
 
@@ -107,8 +107,7 @@ export function ModePicker({
       <Header title={info ? 'Jak grać?' : 'Wybierz tryb'} back={back} />
       {info && (
         <T>
-          Wybierz zasady, które chcesz poznać. Po każdym tajnym wyborze przekazujecie telefon zgodnie z
-          instrukcją na ekranie.
+          Wybierz tryb, żeby zobaczyć, jak się gra i za co dostajecie punkty.
         </T>
       )}
       <View
@@ -174,15 +173,13 @@ export function ModePicker({
                     <T>{item.rules}</T>
                     {(id === 'bets' || id === 'ally') && (
                       <T>
-                        Na start w puli jest 10 żetonów na osobę. Przy saldzie 0 lub 1 obstawiasz jeden i
-                        nie możesz spaść poniżej zera. Jeśli pula się wyczerpie, dogrywacie kolejkę z
-                        gwarantowanymi wypłatami.
+                        W puli jest po 10 żetonów na gracza. Jeśli masz tylko jeden żeton albo nie masz już żadnego, grasz o jeden. Poniżej zera nie spadniesz. Gdy pula się skończy, dokończcie kolejkę. Każdy dostanie swoją wygraną.
                       </T>
                     )}
                     <T>
                       {id === 'duo'
                         ? 'Wybierzcie 4, 8 albo 12 kart.'
-                        : 'W każdej kolejce każdy czyta jedną kartę. Na koniec najwyższy wynik wygrywa, a remis oznacza wspólne zwycięstwo.'}
+                        : 'W jednej kolejce każdy czyta po jednej karcie. Wygrywa ten, kto ma najwięcej punktów lub żetonów. Przy remisie wygrywacie razem.'}
                     </T>
                     <Btn label="Zagraj w ten tryb" icon="arrow" action={() => choose(id)} />
                   </View>
