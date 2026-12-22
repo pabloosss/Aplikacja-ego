@@ -3,7 +3,7 @@ import { Pressable, View, useWindowDimensions } from 'react-native';
 import type { PartyMode } from './party';
 import { ModeArt } from './ModeArt';
 import { Icon } from './Art';
-import { Btn, Header, T, ink, s } from './ui';
+import { Btn, Header, T, white, s } from './ui';
 
 export type Mode = 'bets' | 'ally' | PartyMode;
 
@@ -21,7 +21,7 @@ const betting =
 export const modes: Record<Mode, Description> = {
   bets: {
     title: 'Zakłady',
-    hint: 'Ile postawisz, że wiesz, co wybierze druga osoba?',
+    hint: 'Obstaw odpowiedź za 1 lub 2 żetony.',
     color: '#C9B9FF',
     min: 2,
     max: 8,
@@ -29,7 +29,7 @@ export const modes: Record<Mode, Description> = {
   },
   who: {
     title: 'Kto z nas?',
-    hint: 'Do kogo z was najlepiej pasuje ten opis?',
+    hint: 'Wskaż, do kogo pasuje opis.',
     color: '#FFE18A',
     min: 3,
     max: 8,
@@ -38,7 +38,7 @@ export const modes: Record<Mode, Description> = {
   },
   bluff: {
     title: 'Prawda czy blef?',
-    hint: 'Uwierzą ci, nawet jeśli zmyślasz?',
+    hint: 'Oceń, czy osoba czytająca blefuje.',
     color: '#FFA694',
     min: 2,
     max: 8,
@@ -47,7 +47,7 @@ export const modes: Record<Mode, Description> = {
   },
   duo: {
     title: 'Zgrany duet',
-    hint: 'Ty wiesz, co wybierze druga osoba. A ona wie, co wybierzesz ty?',
+    hint: 'Zgadnijcie nawzajem swoje odpowiedzi.',
     color: '#FFAED7',
     min: 2,
     max: 2,
@@ -56,7 +56,7 @@ export const modes: Record<Mode, Description> = {
   },
   quick: {
     title: 'Na trzy!',
-    hint: 'Raz, dwa, trzy! Pokażcie odpowiedź na palcach.',
+    hint: 'Pokażcie odpowiedzi na palcach.',
     color: '#D7F878',
     min: 2,
     max: 8,
@@ -65,7 +65,7 @@ export const modes: Record<Mode, Description> = {
   },
   majority: {
     title: 'Głos ekipy',
-    hint: 'Którą odpowiedź wybierze najwięcej osób poza tobą?',
+    hint: 'Zgadnij, która odpowiedź wygra.',
     color: '#9FDFD3',
     min: 3,
     max: 8,
@@ -74,7 +74,7 @@ export const modes: Record<Mode, Description> = {
   },
   ally: {
     title: 'Tajny sojusz',
-    hint: 'Kto najlepiej cię zna? Jeśli zgadnie, oboje zyskacie.',
+    hint: 'Wskaż, kto trafi. Oboje możecie zyskać.',
     color: '#AACCFF',
     min: 2,
     max: 8,
@@ -112,7 +112,7 @@ export function ModePicker({
       )}
       <View
         style={{
-          gap: 12,
+          gap: 6,
           flexDirection: wide ? 'row' : 'column',
           flexWrap: wide ? 'wrap' : 'nowrap',
           justifyContent: 'center',
@@ -126,17 +126,15 @@ export function ModePicker({
               key={id}
               style={{
                 width: wide ? '49%' : '100%',
-                backgroundColor: ink,
-                borderRadius: 21,
-                paddingBottom: 3,
+
               }}
             >
               <View
                 style={{
-                  borderRadius: 21,
-                  borderColor: ink,
-                  borderWidth: 1.75,
-                  backgroundColor: item.color,
+                  borderRadius: 12,
+                  borderLeftWidth: 5,
+                  borderLeftColor: item.color,
+                  backgroundColor: white,
                   flexGrow: 1,
                 }}
               >
