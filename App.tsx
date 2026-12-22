@@ -10,12 +10,12 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { G, Path, Rect, Ellipse } from 'react-native-svg';
 import { useFonts } from 'expo-font';
 import { DMSans_500Medium } from '@expo-google-fonts/dm-sans/500Medium';
 import { DMSans_700Bold } from '@expo-google-fonts/dm-sans/700Bold';
 import { Unbounded_800ExtraBold } from '@expo-google-fonts/unbounded/800ExtraBold';
-import { Art, Icon } from './src/Art';
+
 import { Badge, Btn, Chip, CircleButton, Header, Message, T, ink, paper, s } from './src/ui';
 import { DeckScreen } from './src/DeckScreen';
 import { Match } from './src/Match';
@@ -57,7 +57,7 @@ function AppBody() {
   const categories = Array.from(new Set(source.map((c) => c.category)));
   const builtIn = mode === 'who' || deck.source.mode === 'local';
   const active = filterCards(source, excluded, builtIn && onlyNew);
-  const titleSize = Math.min(41, Math.round((width - 44) / 8.6));
+  const titleSize = Math.min(48, Math.round((width - 44) / 7.7));
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
   }, [page, game?.index, game?.phase]);
@@ -124,10 +124,7 @@ function AppBody() {
     );
   const home = page === 'home';
   return (
-    <LinearGradient
-      style={s.grow}
-      colors={home ? ['#BDAAFF', '#D7C6FF', '#F9E8ED'] : ['#FDF8EF', paper]}
-    >
+    <View style={[s.grow, { backgroundColor: paper }]}>
       <SafeAreaView style={s.grow}>
         <StatusBar style="dark" />
         <KeyboardAvoidingView style={s.grow} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -154,59 +151,26 @@ function AppBody() {
             >
               {home && (
                 <>
-                  <View style={[s.row, { justifyContent: 'center', gap: 6 }]}>
-                    <Icon name="phone" size={17} />
-                    <T style={[s.label, { letterSpacing: 1.1 }]}>Jeden telefon</T>
-                    <T>·</T>
-                    <Icon name="people" size={18} />
-                    <T style={[s.label, { letterSpacing: 1.1 }]}>2–8 osób</T>
-                  </View>
-                  <View style={{ transform: [{ rotate: '-3deg' }] }}>
-                    <T
-                      style={[
-                        s.h1,
-                        s.center,
-                        { fontSize: titleSize, lineHeight: titleSize * 1.14, letterSpacing: -1.6 },
-                      ]}
-                    >
-                      NA ILE MNIE
-                    </T>
-                    <T
-                      style={[
-                        s.h1,
-                        s.center,
-                        {
-                          fontSize: titleSize * 1.16,
-                          lineHeight: titleSize * 1.33,
-                          letterSpacing: -1.6,
-                        },
-                      ]}
-                    >
-                      ZNASZ?
+                  <View style={{ alignItems: 'center', gap: 5 }}>
+                    <T style={[s.label, { color: '#49655C' }]}>2–8 osób   /   1 telefon</T>
+                    <T accessibilityRole="header" style={[s.h1, s.center, {
+                      fontSize: titleSize, lineHeight: titleSize * 1.12, letterSpacing: -1.8,
+                    }]}>
+                      Na ile mnie{'\n'}<T style={{ fontFamily: 'Display', fontSize: titleSize,
+                        lineHeight: titleSize * 1.12, color: '#C33822' }}>znasz?</T>
                     </T>
                   </View>
-                  <Art compact={height < 660} />
-                  <T style={[s.center, s.bold, { fontSize: 17 }]}>
-                    Kto z was wie,{'\n'}co wybierze reszta?
-                  </T>
-                  <Btn kind="lime" label="Nowa gra" icon="arrow" action={() => go('modes')} />
+                  <Cover height={Math.min(280, width * 0.72, Math.max(150, height * 0.32))} />
+                  <Btn label="Nowa gra" icon="arrow" action={() => go('modes')} />
                   <View style={s.row}>
                     <View style={s.grow}>
-                      <Btn kind="light" label="Talie" icon="cards" action={() => go('deck')} />
+                      <Btn kind="plain" label="Talie" icon="cards" action={() => go('deck')} />
                     </View>
+                    <View style={{ height: 22, width: 1, backgroundColor: '#C6C7BB' }} />
                     <View style={s.grow}>
-                      <Btn kind="light" label="Jak grać?" icon="help" action={() => go('rules')} />
+                      <Btn kind="plain" label="Jak grać?" icon="help" action={() => go('rules')} />
                     </View>
                   </View>
-                  <T style={[s.center, s.sub]}>
-                    {Object.keys(modes).length} trybów · {deck.source.cards.length + nominations.length}{' '}
-                    kart ·{' '}
-                    {deck.source.mode === 'google'
-                      ? 'Arkusze Google'
-                      : deck.source.mode === 'paste'
-                        ? 'Własna talia'
-                        : 'Gotowe offline'}
-                  </T>
                   <Message text={deck.message} error={deck.bad} />
                 </>
               )}
@@ -382,7 +346,7 @@ function AppBody() {
           )}
         </KeyboardAvoidingView>
       </SafeAreaView>
-    </LinearGradient>
+    </View>
   );
 }
 export default function App() {
@@ -390,5 +354,34 @@ export default function App() {
     <SafeAreaProvider>
       <AppBody />
     </SafeAreaProvider>
+  );
+}
+
+function Cover({ height }: { height: number }) {
+  return (
+    <Svg width="100%" height={height} viewBox="0 -14 340 262" accessible={false}>
+      <Ellipse cx="170" cy="219" rx="114" ry="9" fill="#DDD8C8" />
+      {[false, true].map((right) => (
+        <G key={String(right)} transform={right ? 'translate(229 124) rotate(13)' : 'translate(111 120) rotate(-14)'}>
+          <Rect x="-70" y="-94" width="140" height="194" rx="14" fill={ink} />
+          <Rect x="-70" y="-98" width="140" height="194" rx="14"
+            fill={right ? '#FF6041' : '#FFCF44'} stroke={ink} strokeWidth="3" />
+          <G transform={right ? 'scale(-1 1)' : undefined}>
+            <Path fill={ink} d="M-55 -70l8 -13 8 13-8 13zM55 70l-8 13-8-13 8-13z" />
+            {[-17, 21].map(x => (
+              <G key={x}>
+                <Ellipse cx={x} cy="-14" rx="18" ry="29" fill={paper} stroke={ink} strokeWidth="3" />
+                <Ellipse cx={x + 8} cy="-12" rx="9" ry="17" fill={ink} />
+              </G>
+            ))}
+            <Path d={right ? 'M-29 34 Q-4 22 21 38' : 'M-31 24 Q-6 63 32 23'}
+              stroke={ink} strokeWidth="5" strokeLinecap="round" fill="none" />
+            <Path d={right ? 'M-39 -42l26 -10 M11 -54l25 10' : 'M-34 -49q12 -10 23 0 M10 -49q12 -10 23 0'}
+              stroke={ink} strokeWidth="4" strokeLinecap="round" fill="none" />
+          </G>
+        </G>
+      ))}
+      <Path d="M161 12l-6 -13m15 12V-7m9 19 6 -13" stroke={ink} strokeWidth="4" strokeLinecap="round" />
+    </Svg>
   );
 }
