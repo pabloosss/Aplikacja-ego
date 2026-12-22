@@ -2,11 +2,11 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View, type TextProps } from 'react-native';
 import { Icon, type IconName } from './Art';
 
-export const ink = '#211835',
-  paper = '#FFFAEE',
+export const ink = '#103D34',
+  paper = '#FAF5E8',
   white = '#FFFDF8',
-  purple = '#694AE5',
-  lime = '#DAF857';
+  purple = '#176450',
+  lime = '#FFCF44';
 export const accents = [
   '#FFAC98',
   '#C2B2FF',
@@ -24,7 +24,7 @@ export const s = StyleSheet.create({
   grow: { flex: 1 },
   text: { fontFamily: 'DM', fontSize: 16, lineHeight: 22, color: ink },
   bold: { fontFamily: 'Bold' },
-  sub: { fontSize: 14, lineHeight: 20, color: '#625B70' },
+  sub: { fontSize: 14, lineHeight: 20, color: '#536660' },
   center: { textAlign: 'center' },
   h1: { fontFamily: 'Display', fontSize: 26, lineHeight: 33, letterSpacing: -1.1 },
   h2: { fontFamily: 'Display', fontSize: 18, lineHeight: 25, letterSpacing: -0.55 },
@@ -36,11 +36,11 @@ export const s = StyleSheet.create({
     textTransform: 'uppercase',
   },
   panel: {
-    borderRadius: 22,
+    borderRadius: 14,
     padding: 16,
     backgroundColor: white,
-    borderWidth: 1.6,
-    borderColor: ink,
+    borderWidth: 1,
+    borderColor: '#D7D6C9',
     gap: 12,
   },
   input: {
@@ -49,7 +49,7 @@ export const s = StyleSheet.create({
     fontFamily: 'DM',
     fontSize: 16,
     minHeight: 48,
-    borderColor: '#DBD6DF',
+    borderColor: '#BFC9C0',
     borderWidth: 1.3,
     backgroundColor: white,
     borderRadius: 14,
@@ -61,14 +61,14 @@ export const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 17,
+    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderColor: ink,
     borderWidth: 1.8,
     gap: 8,
   },
-  shadow: { backgroundColor: ink, paddingBottom: 4, borderRadius: 17 },
+  shadow: { backgroundColor: ink, paddingBottom: 2, borderRadius: 12 },
   icon: {
     width: 44,
     height: 44,
@@ -83,7 +83,7 @@ export const s = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 13,
     paddingVertical: 9,
-    borderRadius: 16,
+    borderRadius: 10,
     borderWidth: 1.4,
     borderColor: ink,
     flexDirection: 'row',
@@ -92,7 +92,7 @@ export const s = StyleSheet.create({
     gap: 6,
     maxWidth: '100%',
   },
-  notice: { backgroundColor: '#F3E9FD', borderRadius: 14, padding: 12 },
+  notice: { backgroundColor: '#E2EDE3', borderRadius: 14, padding: 12 },
   error: { backgroundColor: '#FFDCD5', borderRadius: 14, padding: 12 },
   bar: { height: 7, backgroundColor: '#E2DCE8', borderRadius: 5, overflow: 'hidden' },
   pop: {
@@ -101,7 +101,7 @@ export const s = StyleSheet.create({
     borderRadius: 22,
     padding: 18,
     gap: 12,
-    backgroundColor: '#CCBEFF',
+    backgroundColor: '#FFE2A5',
   },
 });
 export function T({ style, ...props }: TextProps) {
@@ -138,7 +138,7 @@ export function Btn({
         style={[
           s.btn,
           { backgroundColor: bg },
-          kind === 'plain' && { borderWidth: 0, minHeight: 45, paddingVertical: 5 },
+          kind === 'plain' && { borderWidth: 0, minHeight: 45, paddingVertical: 5, paddingHorizontal: 2 },
         ]}
       >
         <T style={[s.bold, s.center, { color, flexShrink: 1, fontSize: 17 }]}>{label}</T>
